@@ -34,7 +34,7 @@ public class ErrorProneOperationBuild extends Project {
     public ErrorProneOperationBuild() {
         pkg = "rife.bld.extension";
         name = "bld-errorprone";
-        version = version(0, 9, 1);
+        version = version(0, 9, 2, "SNAPSHOT");
 
         javaRelease = 17;
 
