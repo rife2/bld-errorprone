@@ -25,10 +25,7 @@ import org.junit.jupiter.api.condition.EnabledForJreRange;
 import org.junit.jupiter.api.condition.JRE;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.*;
 import rife.bld.blueprints.BaseProjectBlueprint;
 import rife.bld.dependencies.Repository;
 import rife.bld.dependencies.Version;
@@ -442,6 +439,7 @@ class ErrorProneOperationTest {
             }
 
             @Test
+            @SuppressWarnings("PMD.ControlFlowInTest")
             void executeHonorsProjectCompileOptions() throws Exception {
                 var dir = workDir();
                 writeSource(dir, PARAM_SOURCE);
@@ -722,6 +720,7 @@ class ErrorProneOperationTest {
             }
 
             @Test
+            @SuppressWarnings("PMD.ControlFlowInTest")
             void requireJavacAccessNoArgMatchesMissingJvmOptions() {
                 var missing = ErrorProneOperation.missingJvmOptions();
                 if (missing.isEmpty()) {
@@ -1437,6 +1436,7 @@ class ErrorProneOperationTest {
             }
 
             @Test
+            @SuppressWarnings("PMD.ControlFlowInTest")
             void fineLogging(@TempDir Path dir) throws Exception {
                 var op = newDirectOp();
                 op.verbose(true);
@@ -1553,6 +1553,7 @@ class ErrorProneOperationTest {
             }
 
             @Test
+            @SuppressWarnings("PMD.ControlFlowInTest")
             void verboseTrueInfoLogging(@TempDir Path dir) throws Exception {
                 var op = newDirectOp();
                 op.verbose(true);
@@ -1586,10 +1587,17 @@ class ErrorProneOperationTest {
         }
 
         @ParameterizedTest
-        @NullAndEmptySource
-        void disableCheckWithNullOrEmpty(String arg) {
+        @NullSource
+        void disableCheckWithNull(String arg) {
             assertThatThrownBy(() -> new ErrorProneOperation().disableCheck(arg))
-                    .isInstanceOf(arg == null ? NullPointerException.class : IllegalArgumentException.class);
+                    .isInstanceOf(NullPointerException.class);
+        }
+
+        @ParameterizedTest
+        @EmptySource
+        void disableCheckWithEmpty(String arg) {
+            assertThatThrownBy(() -> new ErrorProneOperation().disableCheck(arg))
+                    .isInstanceOf(IllegalArgumentException.class);
         }
 
         @ParameterizedTest
@@ -1600,10 +1608,17 @@ class ErrorProneOperationTest {
         }
 
         @ParameterizedTest
-        @NullAndEmptySource
-        void enableCheckWithNullOrEmpty(String arg) {
+        @EmptySource
+        void enableCheckWithEmpty(String arg) {
             assertThatThrownBy(() -> new ErrorProneOperation().enableCheck(arg))
-                    .isInstanceOf(arg == null ? NullPointerException.class : IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+
+        @ParameterizedTest
+        @NullSource
+        void enableCheckWithNull(String arg) {
+            assertThatThrownBy(() -> new ErrorProneOperation().enableCheck(arg))
+                    .isInstanceOf(NullPointerException.class);
         }
 
         @ParameterizedTest
@@ -1614,10 +1629,18 @@ class ErrorProneOperationTest {
         }
 
         @ParameterizedTest
-        @NullAndEmptySource
-        void errorCheckWithNullOrEmpty(String arg) {
+        @EmptySource
+        void errorCheckWithEmpty(String arg) {
             assertThatThrownBy(() -> new ErrorProneOperation().errorCheck(arg))
-                    .isInstanceOf(arg == null ? NullPointerException.class : IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+
+
+        @ParameterizedTest
+        @NullSource
+        void errorCheckWithNull(String arg) {
+            assertThatThrownBy(() -> new ErrorProneOperation().errorCheck(arg))
+                    .isInstanceOf(NullPointerException.class);
         }
 
         @ParameterizedTest
@@ -1646,10 +1669,17 @@ class ErrorProneOperationTest {
         }
 
         @ParameterizedTest
-        @NullAndEmptySource
-        void excludedPathWithNullOrEmpty(String arg) {
+        @EmptySource
+        void excludedPathWithEmpty(String arg) {
             assertThatThrownBy(() -> new ErrorProneOperation().excludedPath(arg))
-                    .isInstanceOf(arg == null ? NullPointerException.class : IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+
+        @ParameterizedTest
+        @NullSource
+        void excludedPathWithNull(String arg) {
+            assertThatThrownBy(() -> new ErrorProneOperation().excludedPath(arg))
+                    .isInstanceOf(NullPointerException.class);
         }
 
         @ParameterizedTest
@@ -1659,23 +1689,30 @@ class ErrorProneOperationTest {
                     .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("whitespace");
         }
 
+        @ParameterizedTest
+        @EmptySource
+        void flagWithEmpty(String arg) {
+            assertThatThrownBy(() -> new ErrorProneOperation().flag(arg))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+
         @Test
         void flagWithEmptyVarargs() {
             assertThatThrownBy(() -> new ErrorProneOperation().flag())
                     .isInstanceOf(IllegalArgumentException.class);
         }
 
+        @ParameterizedTest
+        @NullSource
+        void flagWithNull(String arg) {
+            assertThatThrownBy(() -> new ErrorProneOperation().flag(arg))
+                    .isInstanceOf(NullPointerException.class);
+        }
+
         @Test
         void flagWithNullArray() {
             assertThatThrownBy(() -> new ErrorProneOperation().flag((String[]) null))
                     .isInstanceOf(NullPointerException.class);
-        }
-
-        @ParameterizedTest
-        @NullAndEmptySource
-        void flagWithNullOrEmpty(String arg) {
-            assertThatThrownBy(() -> new ErrorProneOperation().flag(arg))
-                    .isInstanceOf(arg == null ? NullPointerException.class : IllegalArgumentException.class);
         }
 
         @ValueSource(strings = {"has space", "has\ttab", "has\u00a0nbsp", "has\u0007bell"})
@@ -1692,14 +1729,25 @@ class ErrorProneOperationTest {
         }
 
         @ParameterizedTest
-        @NullAndEmptySource
-        void optionWithNullOrEmpty(String arg) {
+        @EmptySource
+        void optionWithEmpty(String arg) {
             assertThatThrownBy(() -> new ErrorProneOperation().option(arg))
-                    .isInstanceOf(arg == null ? NullPointerException.class : IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> new ErrorProneOperation().option(arg, "value"))
-                    .isInstanceOf(arg == null ? NullPointerException.class : IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> new ErrorProneOperation().option("name", arg))
-                    .isInstanceOf(arg == null ? NullPointerException.class : IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+
+        @ParameterizedTest
+        @NullSource
+        void optionWithNull(String arg) {
+            assertThatThrownBy(() -> new ErrorProneOperation().option(arg))
+                    .isInstanceOf(NullPointerException.class);
+            assertThatThrownBy(() -> new ErrorProneOperation().option(arg, "value"))
+                    .isInstanceOf(NullPointerException.class);
+            assertThatThrownBy(() -> new ErrorProneOperation().option("name", arg))
+                    .isInstanceOf(NullPointerException.class);
         }
 
         @ParameterizedTest
@@ -1750,10 +1798,17 @@ class ErrorProneOperationTest {
         }
 
         @ParameterizedTest
-        @NullAndEmptySource
-        void patchLocationWithNullOrEmpty(String arg) {
+        @NullSource
+        void patchLocationWithEmpty(String arg) {
             assertThatThrownBy(() -> new ErrorProneOperation().patchLocation(arg))
-                    .isInstanceOf(arg == null ? NullPointerException.class : IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+
+        @ParameterizedTest
+        @NullSource
+        void patchLocationWithNull(String arg) {
+            assertThatThrownBy(() -> new ErrorProneOperation().patchLocation(arg))
+                    .isInstanceOf(NullPointerException.class);
         }
 
         @ParameterizedTest
@@ -1771,9 +1826,16 @@ class ErrorProneOperationTest {
 
         @ParameterizedTest
         @NullAndEmptySource
-        void versionAsStringWithNullOrEmpty(String arg) {
+        void versionAsStringWithEmpty(String arg) {
             assertThatThrownBy(() -> new ErrorProneOperation().version(arg))
-                    .isInstanceOf(arg == null ? NullPointerException.class : IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+
+        @ParameterizedTest
+        @NullSource
+        void versionAsStringWithNull(String arg) {
+            assertThatThrownBy(() -> new ErrorProneOperation().version(arg))
+                    .isInstanceOf(NullPointerException.class);
         }
 
         @Test
@@ -1783,10 +1845,17 @@ class ErrorProneOperationTest {
         }
 
         @ParameterizedTest
-        @NullAndEmptySource
-        void warnCheckWithNullOrEmpty(String arg) {
+        @EmptySource
+        void warnCheckWithEmpty(String arg) {
             assertThatThrownBy(() -> new ErrorProneOperation().warnCheck(arg))
-                    .isInstanceOf(arg == null ? NullPointerException.class : IllegalArgumentException.class);
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+
+        @ParameterizedTest
+        @NullSource
+        void warnCheckWithNull(String arg) {
+            assertThatThrownBy(() -> new ErrorProneOperation().warnCheck(arg))
+                    .isInstanceOf(NullPointerException.class);
         }
 
         @ParameterizedTest
