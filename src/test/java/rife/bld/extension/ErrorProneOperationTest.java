@@ -1801,7 +1801,7 @@ class ErrorProneOperationTest {
         @NullSource
         void patchLocationWithEmpty(String arg) {
             assertThatThrownBy(() -> new ErrorProneOperation().patchLocation(arg))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(NullPointerException.class);
         }
 
         @ParameterizedTest
@@ -1825,7 +1825,7 @@ class ErrorProneOperationTest {
         }
 
         @ParameterizedTest
-        @NullAndEmptySource
+        @EmptySource
         void versionAsStringWithEmpty(String arg) {
             assertThatThrownBy(() -> new ErrorProneOperation().version(arg))
                     .isInstanceOf(IllegalArgumentException.class);

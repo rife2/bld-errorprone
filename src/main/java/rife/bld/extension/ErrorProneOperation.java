@@ -73,9 +73,9 @@ public class ErrorProneOperation extends AbstractOperation<ErrorProneOperation> 
     /**
      * The Error Prone version used on JDK 21 and newer.
      * <p>
-     * Currently: {@code 2.53.0}
+     * Currently: {@code 2.54.0}
      */
-    public static final Version ERROR_PRONE_VERSION = new VersionNumber(2, 53, 0);
+    public static final Version ERROR_PRONE_VERSION = new VersionNumber(2, 54, 0);
     /**
      * The Error Prone version used for JDK 17-20.
      * <p>
@@ -885,9 +885,10 @@ public class ErrorProneOperation extends AbstractOperation<ErrorProneOperation> 
 
     // Custom CompileOperation that captures javac diagnostics while still running the Error Prone plugin.
     // bld's default reporting only surfaces diagnostics of a failed compilation; capturing them here reports
-    // every diagnostic, including those promoted to errors by -Werror. Note: if the project's compile options
-    // contain -cp or --module-path, those values are appended after the classpath/module path derived from the
-    // project, and javac uses the last occurrence (the project's value).
+    // every diagnostic, including those promoted to errors by -Werror.
+    //
+    // Note: if the project's compile options contain -cp or --module-path, those values are appended after the
+    // classpath/module path derived from the project, and javac uses the last occurrence (the project's value).
     static final class ReportingCompileOperation extends CompileOperation {
 
         @Override
